@@ -110,19 +110,31 @@ document.addEventListener("DOMContentLoaded", () => {
     const listaAvisosSemanticos = document.getElementById("lista-avisos-semanticos");
     const areaTextoSaida = document.getElementById("saida-texto-formatado");
 
-    // Painéis de erro
+    // Painéis de erro e aba Problemas
     const secaoErros = document.getElementById("secao-erros");
     const listaErros = document.getElementById("lista-erros");
     const secaoErrosSintaticos = document.getElementById("secao-erros-sintaticos");
     const listaErrosSintaticos = document.getElementById("lista-erros-sintaticos");
+    const tabProblemas = document.getElementById("tab-problemas");
+    const badgeProblemas = document.getElementById("badge-problemas");
+    const problemasVazio = document.getElementById("problemas-vazio");
 
     // Abas de visualização de resultados
     const abas = [
-        { btn: document.getElementById("tab-rastreamento"), view: document.getElementById("view-rastreamento") },
-        { btn: document.getElementById("tab-simbolos"), view: document.getElementById("view-simbolos") },
-        { btn: document.getElementById("tab-tabela"), view: document.getElementById("view-tabela") },
-        { btn: document.getElementById("tab-texto"), view: document.getElementById("view-texto") }
+        { id: "rastreamento", btn: document.getElementById("tab-rastreamento"), view: document.getElementById("view-rastreamento") },
+        { id: "simbolos", btn: document.getElementById("tab-simbolos"), view: document.getElementById("view-simbolos") },
+        { id: "tabela", btn: document.getElementById("tab-tabela"), view: document.getElementById("view-tabela") },
+        { id: "problemas", btn: tabProblemas, view: document.getElementById("view-problemas") },
+        { id: "texto", btn: document.getElementById("tab-texto"), view: document.getElementById("view-texto") }
     ];
+
+    function ativarAbaPorId(idAlvo) {
+        abas.forEach((a) => {
+            const ativa = a.id === idAlvo;
+            a.btn.classList.toggle("active", ativa);
+            a.view.classList.toggle("oculto", !ativa);
+        });
+    }
 
     let tokensAtuais = [];
     let errosAtuais = [];
@@ -251,16 +263,38 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // ------------------------------------------------------------------------
-    // Sincronização de numeração de linha do editor
+    // Sincronização de numeração de linha do editor e navegação para linha
     // ------------------------------------------------------------------------
+    let linhasComErroSet = new Set();
+
     function atualizarNumerosLinha() {
         const linhas = editor.value.split("\n").length;
         let htmlLinhas = "";
         for (let i = 1; i <= linhas; i++) {
-            htmlLinhas += `<span>${i}</span>`;
+            const classeErro = linhasComErroSet.has(i) ? ' class="linha-com-erro" title="Linha com erro detectado"' : "";
+            htmlLinhas += `<span data-linha="${i}"${classeErro}>${i}</span>`;
         }
         numerosLinha.innerHTML = htmlLinhas;
         contadorLinhas.textContent = linhas;
+    }
+
+    function irParaLinhaEditor(numeroLinha) {
+        const linhas = editor.value.split("\n");
+        const alvo = Math.max(1, Math.min(numeroLinha || 1, linhas.length));
+        let inicioOffset = 0;
+        for (let i = 0; i < alvo - 1; i++) {
+            inicioOffset += linhas[i].length + 1;
+        }
+        const fimOffset = inicioOffset + linhas[alvo - 1].length;
+
+        editor.focus();
+        editor.setSelectionRange(inicioOffset, fimOffset);
+
+        // Centralizar linha no scroll do editor
+        const alturaLinha = 23.2; // 1.45rem (~23.2px)
+        const scrollAlvo = Math.max(0, (alvo - 4) * alturaLinha);
+        editor.scrollTop = scrollAlvo;
+        numerosLinha.scrollTop = scrollAlvo;
     }
 
     editor.addEventListener("input", atualizarNumerosLinha);
@@ -418,16 +452,43 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         areaTextoSaida.value = textoSaida;
 
-        // 3. Painel de Erros Léxicos
+        // 3. Aba de Problemas (Erros Léxicos + Erros Sintáticos)
+        const errosSint = sintatico ? sintatico.errosSintaticos : [];
+        const totalProblemas = erros.length + errosSint.length;
+
+        // Atualizar linhas com erro no gutter do editor
+        linhasComErroSet = new Set([
+            ...erros.map(e => e.linha),
+            ...errosSint.map(e => e.linha)
+        ]);
+        atualizarNumerosLinha();
+
+        // Atualizar badge na aba Problemas
+        if (totalProblemas > 0) {
+            badgeProblemas.textContent = totalProblemas;
+            badgeProblemas.classList.remove("oculto");
+            tabProblemas.classList.add("tem-erro");
+            problemasVazio.classList.add("oculto");
+        } else {
+            badgeProblemas.textContent = "0";
+            badgeProblemas.classList.add("oculto");
+            tabProblemas.classList.remove("tem-erro");
+            problemasVazio.classList.remove("oculto");
+        }
+
+        // Lista de Erros Léxicos
         if (erros.length > 0) {
             secaoErros.classList.remove("oculto");
             listaErros.innerHTML = erros.map(e => `
-                <div class="item-erro">
-                    <div class="erro-icone">⚠️</div>
-                    <div class="erro-detalhe">
-                        <strong>Linha ${e.linha}, Coluna ${e.coluna}:</strong> ${escaparHtml(e.mensagem)}
-                        <span class="erro-lexema">Lexema inválido: <code>${escaparHtml(e.lexema)}</code></span>
+                <div class="item-erro" data-linha="${e.linha}" title="Clique para selecionar a linha ${e.linha} no editor">
+                    <div class="item-erro-esquerda">
+                        <div class="erro-icone">⚠️</div>
+                        <div class="erro-detalhe">
+                            <strong>Linha ${e.linha}, Coluna ${e.coluna}:</strong> ${escaparHtml(e.mensagem)}
+                            <span class="erro-lexema">Lexema inválido: <code>${escaparHtml(e.lexema)}</code></span>
+                        </div>
                     </div>
+                    <span class="ir-para-linha">Ir para linha ${e.linha} &rarr;</span>
                 </div>
             `).join("");
         } else {
@@ -442,6 +503,10 @@ document.addEventListener("DOMContentLoaded", () => {
             corpoTabelaSimbolos.innerHTML = `<tr><td colspan="6" class="tabela-vazia">Nenhum símbolo declarado ainda.</td></tr>`;
             listaAvisosSemanticos.classList.add("oculto");
             secaoErrosSintaticos.classList.add("oculto");
+            listaErrosSintaticos.innerHTML = "";
+            if (tabProblemas.classList.contains("active")) {
+                ativarAbaPorId("rastreamento");
+            }
             return;
         }
 
@@ -456,7 +521,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else if (sintatico.aceito && erros.length > 0) {
             bannerSintatico.classList.add("banner-erro");
             bannerSintatico.innerHTML = `
-                <span>⚠️ Atenção: análise sintática prosseguiu ignorando erros léxicos; corrija os erros léxicos abaixo.</span>
+                <span>⚠️ Atenção: análise sintática prosseguiu ignorando erros léxicos; veja a aba Problemas.</span>
                 <span>${sintatico.estatisticas.passosAnalise} passos</span>
             `;
         } else {
@@ -520,17 +585,35 @@ document.addEventListener("DOMContentLoaded", () => {
         if (sintatico.errosSintaticos.length > 0) {
             secaoErrosSintaticos.classList.remove("oculto");
             listaErrosSintaticos.innerHTML = sintatico.errosSintaticos.map(e => `
-                <div class="item-erro">
-                    <div class="erro-icone">🛑</div>
-                    <div class="erro-detalhe">
-                        <strong>Linha ${e.linha}, Coluna ${e.coluna}:</strong> ${escaparHtml(e.mensagem)}
-                        <span class="erro-lexema">Token encontrado: <code>${escaparHtml(e.lexema)}</code></span>
+                <div class="item-erro" data-linha="${e.linha}" title="Clique para selecionar a linha ${e.linha} no editor">
+                    <div class="item-erro-esquerda">
+                        <div class="erro-icone">🛑</div>
+                        <div class="erro-detalhe">
+                            <strong>Linha ${e.linha}, Coluna ${e.coluna}:</strong> ${escaparHtml(e.mensagem)}
+                            <span class="erro-lexema">Token encontrado: <code>${escaparHtml(e.lexema)}</code></span>
+                        </div>
                     </div>
+                    <span class="ir-para-linha">Ir para linha ${e.linha} &rarr;</span>
                 </div>
             `).join("");
         } else {
             secaoErrosSintaticos.classList.add("oculto");
             listaErrosSintaticos.innerHTML = "";
+        }
+
+        // Vincular clique nos itens de erro para focar a linha no editor
+        document.querySelectorAll("#view-problemas .item-erro").forEach((el) => {
+            el.addEventListener("click", () => {
+                const linhaAlvo = parseInt(el.getAttribute("data-linha"), 10);
+                irParaLinhaEditor(linhaAlvo);
+            });
+        });
+
+        // Auto-direcionar para a aba Problemas quando houver erros, ou voltar para SLR(1) quando corrigidos
+        if (totalProblemas > 0) {
+            ativarAbaPorId("problemas");
+        } else if (tabProblemas.classList.contains("active")) {
+            ativarAbaPorId("rastreamento");
         }
     }
 
