@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +8,7 @@
     <!-- Folha de Estilos Vanilla CSS -->
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <!-- Cabeçalho Principal com Ações e Especificações -->
@@ -21,9 +23,6 @@
         <div class="header-opcoes">
             <button id="btn-abrir-especs" class="btn btn-secondary btn-sm" title="Abrir Especificações e Documentação">
                 📖 Especificações
-            </button>
-            <button id="btn-header-simulador" class="btn btn-primary btn-sm" title="Abrir Simulador Visual do AFD">
-                ⚙️ Simulador AFD
             </button>
         </div>
     </header>
@@ -58,7 +57,7 @@
 
     <!-- Área Principal de Trabalho (Editor e Saída) -->
     <main class="conteudo-principal">
-        
+
         <!-- Coluna Esquerda: Editor de Código Fonte -->
         <section class="painel-card">
             <div class="painel-cabecalho">
@@ -79,7 +78,7 @@
                     <button id="btn-upload" class="btn btn-secondary btn-sm" title="Abrir arquivo de texto">
                         📂 Abrir .txt
                     </button>
-                    
+
                     <button id="btn-limpar" class="btn btn-outline btn-sm" title="Limpar editor">
                         🗑️ Limpar
                     </button>
@@ -95,7 +94,9 @@
                 <div id="numeros-linha" class="numeros-linha">
                     <span>1</span>
                 </div>
-                <textarea id="editor-codigo" class="textarea-codigo" placeholder="Digite ou cole aqui o seu código-fonte na linguagem Mini_Pascal..." spellcheck="false"></textarea>
+                <textarea id="editor-codigo" class="textarea-codigo"
+                    placeholder="Digite ou cole aqui o seu código-fonte na linguagem Mini_Pascal..."
+                    spellcheck="false"></textarea>
             </div>
         </section>
 
@@ -109,11 +110,14 @@
                         <button id="tab-rastreamento" class="btn-tab active">Sintático SLR(1)</button>
                         <button id="tab-simbolos" class="btn-tab">Tabela de Símbolos</button>
                         <button id="tab-tabela" class="btn-tab">Tokens</button>
+                        <button id="tab-problemas" class="btn-tab">Problemas <span id="badge-problemas"
+                                class="tab-badge oculto">0</span></button>
                         <button id="tab-texto" class="btn-tab">Texto .txt</button>
                     </div>
 
                     <!-- Download do Arquivo .txt com o par <cadeia, token> por linha -->
-                    <button id="btn-baixar-txt" class="btn btn-secondary btn-sm" title="Baixar listagem em arquivo .txt">
+                    <button id="btn-baixar-txt" class="btn btn-secondary btn-sm"
+                        title="Baixar listagem em arquivo .txt">
                         💾 Baixar saída .txt
                     </button>
                 </div>
@@ -135,7 +139,8 @@
                         </thead>
                         <tbody id="corpo-tabela-rastreamento">
                             <tr>
-                                <td colspan="5" class="tabela-vazia">Execute a análise para visualizar o rastreamento SLR(1).</td>
+                                <td colspan="5" class="tabela-vazia">Execute a análise para visualizar o rastreamento
+                                    SLR(1).</td>
                             </tr>
                         </tbody>
                     </table>
@@ -183,26 +188,30 @@
                     </table>
                 </div>
 
-                <!-- Visão 4: Formato Texto <cadeia, token> exigido na entrega -->
+                <!-- Visão 4: Painel de Problemas (Erros Léxicos e Sintáticos) -->
+                <div id="view-problemas" class="oculto">
+                    <div id="problemas-vazio" class="problemas-vazio">
+                        ✅ Nenhum problema léxico ou sintático detectado no código atual.
+                    </div>
+                    <div id="secao-erros" class="secao-erros-aba oculto">
+                        <h4>⚠️ Erros Léxicos Detectados</h4>
+                        <div id="lista-erros" class="lista-erros"></div>
+                    </div>
+                    <div id="secao-erros-sintaticos" class="secao-erros-aba oculto">
+                        <h4>🛑 Erros Sintáticos Detectados (SLR(1))</h4>
+                        <div id="lista-erros-sintaticos" class="lista-erros"></div>
+                    </div>
+                </div>
+
+                <!-- Visão 5: Formato Texto <cadeia, token> exigido na entrega -->
                 <div id="view-texto" class="oculto" style="height: 100%;">
-                    <textarea id="saida-texto-formatado" class="area-saida-texto" readonly placeholder="A saída formatada em texto puro aparecerá aqui..."></textarea>
+                    <textarea id="saida-texto-formatado" class="area-saida-texto" readonly
+                        placeholder="A saída formatada em texto puro aparecerá aqui..."></textarea>
                 </div>
             </div>
         </section>
 
     </main>
-
-    <!-- Painel de Relatório de Erros Léxicos -->
-    <section id="secao-erros" class="secao-erros oculto">
-        <h3>⚠️ Erros Léxicos Detectados</h3>
-        <div id="lista-erros" class="lista-erros"></div>
-    </section>
-
-    <!-- Painel de Relatório de Erros Sintáticos -->
-    <section id="secao-erros-sintaticos" class="secao-erros oculto">
-        <h3>🛑 Erros Sintáticos Detectados (SLR(1))</h3>
-        <div id="lista-erros-sintaticos" class="lista-erros"></div>
-    </section>
 
     <!-- Modal Popup de Especificações e Documentação Técnica -->
     <div id="modal-especs" class="modal-afd-overlay oculto">
@@ -215,19 +224,26 @@
                         <p>UESB &bull; DCET &bull; Compiladores &bull; Analisador Léxico (AFD) e Sintático SLR(1)</p>
                     </div>
                 </div>
-                <button id="btn-fechar-modal-especs" class="btn-fechar-modal" title="Fechar Especificações (Esc)">&times;</button>
+                <button id="btn-fechar-modal-especs" class="btn-fechar-modal"
+                    title="Fechar Especificações (Esc)">&times;</button>
             </div>
-            
+
             <div class="modal-especs-corpo">
                 <div class="grid-doc">
                     <!-- Card 1: Decisões de Projeto -->
                     <div class="doc-card">
                         <h4>Decisões de Projeto (Conforme Roteiro UESB)</h4>
                         <ul>
-                            <li><strong>Limite de Identificadores:</strong> Suporta qualquer tamanho; identificadores iniciam com <code>[a-zA-Z_]</code> seguidos por letras, números ou underscore.</li>
-                            <li><strong>Estrutura de Dados:</strong> Tabela de Palavras Reservadas implementada via <code>Set</code> com busca em tempo constante <strong>O(1)</strong> e sensibilidade case-insensitive.</li>
-                            <li><strong>Comentários de Bloco:</strong> Delimitados por <code>/* ... */</code>, são reconhecidos e descartados explicitamente pelo autômato (não produzem token).</li>
-                            <li><strong>Tratamento de Erros:</strong> Modo de recuperação léxica que sinaliza o caractere/lexema desconhecido com linha e coluna exatas, continuando a análise dos tokens seguintes.</li>
+                            <li><strong>Limite de Identificadores:</strong> Suporta qualquer tamanho; identificadores
+                                iniciam com <code>[a-zA-Z_]</code> seguidos por letras, números ou underscore.</li>
+                            <li><strong>Estrutura de Dados:</strong> Tabela de Palavras Reservadas implementada via
+                                <code>Set</code> com busca em tempo constante <strong>O(1)</strong> e sensibilidade
+                                case-insensitive.</li>
+                            <li><strong>Comentários de Bloco:</strong> Delimitados por <code>/* ... */</code>, são
+                                reconhecidos e descartados explicitamente pelo autômato (não produzem token).</li>
+                            <li><strong>Tratamento de Erros:</strong> Modo de recuperação léxica que sinaliza o
+                                caractere/lexema desconhecido com linha e coluna exatas, continuando a análise dos
+                                tokens seguintes.</li>
                         </ul>
                     </div>
 
@@ -243,15 +259,51 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr><td>S0 (Início)</td><td>[a-zA-Z_]</td><td>S1 (Identificador / Palavra Reservada)</td></tr>
-                                <tr><td>S0 (Início)</td><td>[0-9]</td><td>S2 (Número Inteiro)</td></tr>
-                                <tr><td>S2</td><td>'.' + [0-9]</td><td>S4 (Número Real)</td></tr>
-                                <tr><td>S2 / S4</td><td>'e' / 'E'</td><td>S5, S6, S7 (Notação Exponencial)</td></tr>
-                                <tr><td>S0 (Início)</td><td>':'</td><td>S8 (se '=' &rarr; ':=' Atribuição, senão ':')</td></tr>
-                                <tr><td>S0 (Início)</td><td>'<' ou '>'</td><td>S9, S10 (se '=' &rarr; '<=', '>=', '<>')</td></tr>
-                                <tr><td>S0 (Início)</td><td>'/'</td><td>S11 (se '*' &rarr; Comentário de bloco S12)</td></tr>
-                                <tr><td>S0 (Início)</td><td>'"' ou "'"</td><td>S14 (String) / S15 (Caractere)</td></tr>
-                                <tr><td>S0 (Início)</td><td>'.'</td><td>Token 'Fim' (delimitador de fim de programa)</td></tr>
+                                <tr>
+                                    <td>S0 (Início)</td>
+                                    <td>[a-zA-Z_]</td>
+                                    <td>S1 (Identificador / Palavra Reservada)</td>
+                                </tr>
+                                <tr>
+                                    <td>S0 (Início)</td>
+                                    <td>[0-9]</td>
+                                    <td>S2 (Número Inteiro)</td>
+                                </tr>
+                                <tr>
+                                    <td>S2</td>
+                                    <td>'.' + [0-9]</td>
+                                    <td>S4 (Número Real)</td>
+                                </tr>
+                                <tr>
+                                    <td>S2 / S4</td>
+                                    <td>'e' / 'E'</td>
+                                    <td>S5, S6, S7 (Notação Exponencial)</td>
+                                </tr>
+                                <tr>
+                                    <td>S0 (Início)</td>
+                                    <td>':'</td>
+                                    <td>S8 (se '=' &rarr; ':=' Atribuição, senão ':')</td>
+                                </tr>
+                                <tr>
+                                    <td>S0 (Início)</td>
+                                    <td>'<' ou '>' </td>
+                                    <td>S9, S10 (se '=' &rarr; '<=', '>=' , '<>' )</td>
+                                </tr>
+                                <tr>
+                                    <td>S0 (Início)</td>
+                                    <td>'/'</td>
+                                    <td>S11 (se '*' &rarr; Comentário de bloco S12)</td>
+                                </tr>
+                                <tr>
+                                    <td>S0 (Início)</td>
+                                    <td>'"' ou "'"</td>
+                                    <td>S14 (String) / S15 (Caractere)</td>
+                                </tr>
+                                <tr>
+                                    <td>S0 (Início)</td>
+                                    <td>'.'</td>
+                                    <td>Token 'Fim' (delimitador de fim de programa)</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -260,14 +312,21 @@
                     <div class="doc-card">
                         <h4>Tokens Reconhecidos</h4>
                         <ul>
-                            <li><strong>Palavra reservada:</strong> PROGRAM, VAR, INTEGER, BOOLEAN, BEGIN, END, READ, READLN, WRITE, WRITELN, IF, THEN, ELSE, WHILE, DO...</li>
-                            <li><strong>Identificador:</strong> Nomes de variáveis e programa (ex: x, nota1, total).</li>
-                            <li><strong>Número inteiro / real:</strong> Sequência de dígitos e ponto flutuante (ex: 1, 13, 3.1416).</li>
-                            <li><strong>Operador aritmético:</strong> <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>.</li>
-                            <li><strong>Operador relacional:</strong> <code>=</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&lt;&gt;</code>.</li>
-                            <li><strong>Símbolo especial:</strong> <code>,</code>, <code>:</code>, <code>;</code>, <code>(</code>, <code>)</code>.</li>
+                            <li><strong>Palavra reservada:</strong> PROGRAM, VAR, INTEGER, BOOLEAN, BEGIN, END, READ,
+                                READLN, WRITE, WRITELN, IF, THEN, ELSE, WHILE, DO...</li>
+                            <li><strong>Identificador:</strong> Nomes de variáveis e programa (ex: x, nota1, total).
+                            </li>
+                            <li><strong>Número inteiro / real:</strong> Sequência de dígitos e ponto flutuante (ex: 1,
+                                13, 3.1416).</li>
+                            <li><strong>Operador aritmético:</strong> <code>+</code>, <code>-</code>, <code>*</code>,
+                                <code>/</code>.</li>
+                            <li><strong>Operador relacional:</strong> <code>=</code>, <code>&gt;=</code>,
+                                <code>&lt;=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&lt;&gt;</code>.</li>
+                            <li><strong>Símbolo especial:</strong> <code>,</code>, <code>:</code>, <code>;</code>,
+                                <code>(</code>, <code>)</code>.</li>
                             <li><strong>Atribuição:</strong> <code>:=</code>.</li>
-                            <li><strong>Fim:</strong> <code>.</code> no fechamento do bloco principal <code>end.</code></li>
+                            <li><strong>Fim:</strong> <code>.</code> no fechamento do bloco principal <code>end.</code>
+                            </li>
                         </ul>
                     </div>
 
@@ -275,10 +334,16 @@
                     <div class="doc-card">
                         <h4>Analisador Sintático SLR(1) (II Unidade)</h4>
                         <ul>
-                            <li><strong>Técnica:</strong> Analisador ascendente (<em>Shift-Reduce</em>) com tabela ACTION/GOTO gerada automaticamente a partir da coleção canônica LR(0) (<strong>105 estados</strong>, <strong>0 conflitos</strong>).</li>
-                            <li><strong>Precedência e Associatividade:</strong> Expressões aritméticas refatoradas em <code>E</code>, <code>Term</code> e <code>Fat</code> (<code>*</code>, <code>/</code> &gt; <code>+</code>, <code>-</code>, unário <code>-</code>).</li>
-                            <li><strong>Dangling-Else:</strong> Resolvido sem ambiguidade pela separação entre comandos fechados (<code>C_fechado</code>) e abertos (<code>C_aberto</code>).</li>
-                            <li><strong>Tabela de Símbolos:</strong> Preenchida durante as reduções de declarações (<code>program</code> e <code>var</code>), registrando tipo, categoria e posição.</li>
+                            <li><strong>Técnica:</strong> Analisador ascendente (<em>Shift-Reduce</em>) com tabela
+                                ACTION/GOTO gerada automaticamente a partir da coleção canônica LR(0) (<strong>105
+                                    estados</strong>, <strong>0 conflitos</strong>).</li>
+                            <li><strong>Precedência e Associatividade:</strong> Expressões aritméticas refatoradas em
+                                <code>E</code>, <code>Term</code> e <code>Fat</code> (<code>*</code>, <code>/</code>
+                                &gt; <code>+</code>, <code>-</code>, unário <code>-</code>).</li>
+                            <li><strong>Dangling-Else:</strong> Resolvido sem ambiguidade pela separação entre comandos
+                                fechados (<code>C_fechado</code>) e abertos (<code>C_aberto</code>).</li>
+                            <li><strong>Tabela de Símbolos:</strong> Preenchida durante as reduções de declarações
+                                (<code>program</code> e <code>var</code>), registrando tipo, categoria e posição.</li>
                         </ul>
                     </div>
                 </div>
@@ -288,7 +353,8 @@
 
     <!-- Rodapé -->
     <footer class="rodape">
-        <p>UESB &bull; Departamento de Ciências Exatas (DCET) &bull; Compiladores &bull; Analisador Léxico e Sintático SLR(1) (Sigma)</p>
+        <p>UESB &bull; Departamento de Ciências Exatas (DCET) &bull; Compiladores &bull; Analisador Léxico e Sintático
+            SLR(1) (Sigma)</p>
     </footer>
 
     <!-- Botão Flutuante no Canto Inferior Esquerdo (Simulador AFD) -->
@@ -309,13 +375,15 @@
                         <p>Modelo didático e interativo de transição de estados do Analisador Léxico</p>
                     </div>
                 </div>
-                <button id="btn-fechar-modal-afd" class="btn-fechar-modal" title="Fechar Simulador (Esc)">&times;</button>
+                <button id="btn-fechar-modal-afd" class="btn-fechar-modal"
+                    title="Fechar Simulador (Esc)">&times;</button>
             </div>
 
             <!-- Barra de Controles de Reprodução Didática e Zoom -->
             <div class="painel-controle-afd">
                 <div class="botoes-player">
-                    <button id="btn-afd-inicio" class="btn btn-outline btn-xs" title="Voltar ao início">⏮ Início</button>
+                    <button id="btn-afd-inicio" class="btn btn-outline btn-xs" title="Voltar ao início">⏮
+                        Início</button>
                     <button id="btn-afd-ant" class="btn btn-outline btn-xs" title="Passo anterior">◀ Passo</button>
                     <button id="btn-afd-play" class="btn btn-primary btn-xs" title="Reproduzir / Pausar">▶ Play</button>
                     <button id="btn-afd-prox" class="btn btn-outline btn-xs" title="Próximo passo">Passo ▶</button>
@@ -324,11 +392,13 @@
                     <button id="btn-zoom-menos" class="btn btn-outline btn-xs" title="Diminuir Zoom">−</button>
                     <span id="label-zoom-nivel" class="label-zoom">100%</span>
                     <button id="btn-zoom-mais" class="btn btn-outline btn-xs" title="Aumentar Zoom">+</button>
-                    <button id="btn-zoom-reset" class="btn btn-outline btn-xs" title="Redefinir Posição e Zoom">⟲ Reset</button>
+                    <button id="btn-zoom-reset" class="btn btn-outline btn-xs" title="Redefinir Posição e Zoom">⟲
+                        Reset</button>
                 </div>
                 <div class="controle-velocidade">
                     <label for="range-afd-vel">Velocidade:</label>
-                    <input type="range" id="range-afd-vel" min="100" max="1200" step="100" value="600" title="Velocidade da animação (ms)">
+                    <input type="range" id="range-afd-vel" min="100" max="1200" step="100" value="600"
+                        title="Velocidade da animação (ms)">
                     <span id="label-afd-vel">600ms</span>
                 </div>
             </div>
@@ -354,7 +424,8 @@
             </div>
 
             <div class="afd-mensagem-passo" id="afd-hud-msg">
-                Carregue um código e clique em Executar Análise para simular o AFD. Dica: Arraste a tela com o mouse e use a roda do scroll para zoom.
+                Carregue um código e clique em Executar Análise para simular o AFD. Dica: Arraste a tela com o mouse e
+                use a roda do scroll para zoom.
             </div>
 
             <!-- Canvas/SVG Interativo do Autômato -->
@@ -370,4 +441,5 @@
     <script src="parser.js"></script>
     <script src="app.js"></script>
 </body>
+
 </html>
